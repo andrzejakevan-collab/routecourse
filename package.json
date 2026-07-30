@@ -1,0 +1,29 @@
+{
+  "name": "routecourse",
+  "private": false,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Générez des boucles de course autour de chez vous sur OpenStreetMap et exportez-les en GPX pour Garmin.",
+  "keywords": [
+    "running",
+    "gpx",
+    "garmin",
+    "openstreetmap",
+    "osrm",
+    "route"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.21",
+    "typescript": "~6.0.2",
+    "vite": "^8.2.0"
+  }
+}

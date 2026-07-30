@@ -1,0 +1,358 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
+@import 'leaflet/dist/leaflet.css';
+
+:root {
+  --bg: #10231c;
+  --panel: rgba(14, 28, 23, 0.92);
+  --ink: #f3efe6;
+  --muted: #a8b5ae;
+  --line: rgba(243, 239, 230, 0.12);
+  --accent: #e85d04;
+  --accent-soft: rgba(232, 93, 4, 0.18);
+  --good: #9ccc65;
+  --danger: #ff8a80;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  --radius: 18px;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Outfit', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 700px at 10% -10%, #1d4a38 0%, transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, #3b220f 0%, transparent 45%),
+    var(--bg);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  height: 100%;
+  min-height: 100dvh;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem 1.35rem 1.25rem;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+  overflow: auto;
+  z-index: 2;
+}
+
+.brand__mark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.55rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.brand__tag {
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.block {
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--line);
+}
+
+.block__title {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.block__hint,
+.meta,
+.foot,
+.status {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.row {
+  display: flex;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.7rem 1rem;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(243, 239, 230, 0.28);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--primary,
+.btn--accent {
+  width: 100%;
+  margin-top: 0.65rem;
+  font-weight: 600;
+}
+
+.btn--primary {
+  background: var(--ink);
+  color: #13241d;
+  border-color: transparent;
+}
+
+.btn--accent {
+  background: var(--accent);
+  color: #fff7ef;
+  border-color: transparent;
+}
+
+.btn--ghost {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.distance {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.distance input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.distance__value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.distance__value input {
+  width: 5.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+}
+
+.chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.chip:hover,
+.chip--active {
+  color: var(--ink);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+  margin: 0.85rem 0 0;
+}
+
+.stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed var(--line);
+}
+
+.stats dt {
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.status--error {
+  color: var(--danger);
+}
+
+.foot a {
+  color: var(--good);
+}
+
+.map-wrap {
+  position: relative;
+  min-height: 50vh;
+}
+
+.map {
+  height: 100%;
+  width: 100%;
+  background: #1a2e26;
+}
+
+.map-hint {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(14, 28, 23, 0.88);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  animation: hint-in 500ms ease both;
+}
+
+.rc-marker {
+  background: transparent;
+  border: 0;
+}
+
+.rc-marker__dot {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid #fff7ef;
+  box-shadow: 0 0 0 6px var(--accent-soft);
+  animation: pulse 1.8s ease-out infinite;
+}
+
+.rc-route-line {
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.25));
+  animation: draw-in 700ms ease both;
+}
+
+.leaflet-control-attribution {
+  background: rgba(14, 28, 23, 0.75) !important;
+  color: var(--muted) !important;
+  font-size: 11px !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--good) !important;
+}
+
+.leaflet-bar a {
+  background: rgba(14, 28, 23, 0.92) !important;
+  color: var(--ink) !important;
+  border-bottom-color: var(--line) !important;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(232, 93, 4, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(232, 93, 4, 0);
+  }
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes draw-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(42vh, 1fr) auto;
+  }
+
+  .panel {
+    order: 2;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+    max-height: 55dvh;
+  }
+
+  .map-wrap {
+    order: 1;
+    min-height: 42vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
