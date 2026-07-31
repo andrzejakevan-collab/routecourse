@@ -179,6 +179,13 @@ input {
   color: var(--ink);
 }
 
+.pace-readout {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
 .presets {
   display: flex;
   flex-wrap: wrap;

@@ -10,6 +10,7 @@ Générez des **boucles de course** autour de chez vous, visualisez-les sur **Op
 
 - Point de départ au clic ou via géolocalisation
 - Distance cible de 0,5 à 50 km (presets 5 / 8 / 10 / 12 / 15 / 21 km)
+- Allure réglable (défaut **6:00 / km**) pour une durée estimée réaliste
 - Boucle calculée sur le réseau piéton OSM via [OSRM](https://project-osrm.org/) (profil `foot`)
 - Variantes aléatoires (« Autre variante »)
 - Export **GPX 1.1** compatible Garmin Connect (Course)
@@ -33,9 +34,10 @@ npm run preview  # prévisualiser le build
 
 1. Cliquez sur la carte (ou **Ma position**) pour fixer le départ.
 2. Réglez la distance souhaitée.
-3. Cliquez sur **Générer la boucle**.
-4. Affinez avec **Autre variante** si besoin.
-5. **Exporter GPX (Garmin)** télécharge le fichier.
+3. Ajustez votre **allure** (curseur ou presets) pour estimer la durée.
+4. Cliquez sur **Générer la boucle**.
+5. Affinez avec **Autre variante** si besoin.
+6. **Exporter GPX (Garmin)** télécharge le fichier.
 
 ## Import Garmin (efficace)
 

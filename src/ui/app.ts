@@ -6,12 +6,23 @@ import {
 } from '../lib/geo'
 import { generateBestLoop, type GeneratedLoop } from '../lib/loop'
 import { downloadGpx } from '../lib/gpx'
+import {
+  DEFAULT_PACE_S_PER_KM,
+  PACE_MAX_S_PER_KM,
+  PACE_MIN_S_PER_KM,
+  PACE_PRESETS_S_PER_KM,
+  clampPace,
+  estimateDurationSeconds,
+  formatPace,
+} from '../lib/pace'
 
 const PRESETS_KM = [5, 8, 10, 12, 15, 21]
 
 type AppState = {
   start: LatLng | null
   distanceKm: number
+  /** Target pace in seconds per kilometer. */
+  paceSPerKm: number
   loop: GeneratedLoop | null
   loading: boolean
   error: string | null
@@ -57,6 +68,26 @@ export function mountApp(root: HTMLElement): void {
         </section>
 
         <section class="block">
+          <h2 class="block__title">Allure</h2>
+          <p class="block__hint">Allure moyenne pour estimer la durée (pas la vitesse OSRM).</p>
+          <div class="distance">
+            <input
+              id="pace-range"
+              type="range"
+              min="${PACE_MIN_S_PER_KM}"
+              max="${PACE_MAX_S_PER_KM}"
+              step="5"
+              value="${DEFAULT_PACE_S_PER_KM}"
+              aria-valuetext="6 minutes 0 secondes par kilomètre"
+            />
+            <div class="distance__value">
+              <span class="pace-readout" id="pace-label">6:00 / km</span>
+            </div>
+          </div>
+          <div class="presets" id="pace-presets" role="group" aria-label="Allures fréquentes"></div>
+        </section>
+
+        <section class="block">
           <button type="button" class="btn btn--primary" id="btn-generate" disabled>
             Générer la boucle
           </button>
@@ -75,6 +106,10 @@ export function mountApp(root: HTMLElement): void {
             <div>
               <dt>Durée estimée</dt>
               <dd id="stat-duration">—</dd>
+            </div>
+            <div>
+              <dt>Allure</dt>
+              <dd id="stat-pace">—</dd>
             </div>
             <div>
               <dt>Écart cible</dt>
@@ -108,6 +143,7 @@ export function mountApp(root: HTMLElement): void {
   const state: AppState = {
     start: null,
     distanceKm: 10,
+    paceSPerKm: DEFAULT_PACE_S_PER_KM,
     loop: null,
     loading: false,
     error: null,
@@ -125,12 +161,16 @@ export function mountApp(root: HTMLElement): void {
     range: root.querySelector('#distance-range') as HTMLInputElement,
     input: root.querySelector('#distance-input') as HTMLInputElement,
     presets: root.querySelector('#presets') as HTMLDivElement,
+    paceRange: root.querySelector('#pace-range') as HTMLInputElement,
+    paceLabel: root.querySelector('#pace-label') as HTMLElement,
+    pacePresets: root.querySelector('#pace-presets') as HTMLDivElement,
     startLabel: root.querySelector('#start-label') as HTMLParagraphElement,
     result: root.querySelector('#result') as HTMLElement,
     status: root.querySelector('#status') as HTMLParagraphElement,
     hint: root.querySelector('#map-hint') as HTMLElement,
     statDistance: root.querySelector('#stat-distance') as HTMLElement,
     statDuration: root.querySelector('#stat-duration') as HTMLElement,
+    statPace: root.querySelector('#stat-pace') as HTMLElement,
     statDelta: root.querySelector('#stat-delta') as HTMLElement,
     map: root.querySelector('#map') as HTMLElement,
   }
@@ -145,6 +185,17 @@ export function mountApp(root: HTMLElement): void {
     el.presets.append(button)
   }
 
+  for (const pace of PACE_PRESETS_S_PER_KM) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'chip'
+    button.textContent = formatPace(pace).replace(' / km', '')
+    button.dataset.pace = String(pace)
+    button.title = formatPace(pace)
+    button.addEventListener('click', () => setPace(pace))
+    el.pacePresets.append(button)
+  }
+
   mapCtrl = createMap(el.map, (point) => setStart(point))
 
   function setDistance(km: number) {
@@ -157,6 +208,33 @@ export function mountApp(root: HTMLElement): void {
       const active = Number((chip as HTMLElement).dataset.km) === value
       chip.classList.toggle('chip--active', active)
     }
+  }
+
+  function setPace(secondsPerKm: number) {
+    const value = clampPace(secondsPerKm)
+    state.paceSPerKm = value
+    el.paceRange.value = String(value)
+    el.paceLabel.textContent = formatPace(value)
+    const mins = Math.floor(value / 60)
+    const secs = value % 60
+    el.paceRange.setAttribute(
+      'aria-valuetext',
+      `${mins} minutes ${secs} secondes par kilomètre`,
+    )
+    for (const chip of el.pacePresets.querySelectorAll('.chip')) {
+      const active = Number((chip as HTMLElement).dataset.pace) === value
+      chip.classList.toggle('chip--active', active)
+    }
+    if (state.loop) updateDurationStats(state.loop)
+  }
+
+  function updateDurationStats(loop: GeneratedLoop) {
+    const durationS = estimateDurationSeconds(
+      loop.distanceM,
+      state.paceSPerKm,
+    )
+    el.statDuration.textContent = formatDuration(durationS)
+    el.statPace.textContent = formatPace(state.paceSPerKm)
   }
 
   function setStart(point: LatLng) {
@@ -199,8 +277,8 @@ export function mountApp(root: HTMLElement): void {
       ` (${((delta / loop.targetDistanceM) * 100).toFixed(1)} %)`
 
     el.statDistance.textContent = formatDistance(loop.distanceM)
-    el.statDuration.textContent = formatDuration(loop.durationS)
     el.statDelta.textContent = deltaLabel
+    updateDurationStats(loop)
     el.result.hidden = false
     el.regen.disabled = false
     el.exportBtn.disabled = false
@@ -246,6 +324,9 @@ export function mountApp(root: HTMLElement): void {
 
   el.range.addEventListener('input', () => setDistance(Number(el.range.value)))
   el.input.addEventListener('change', () => setDistance(Number(el.input.value)))
+  el.paceRange.addEventListener('input', () =>
+    setPace(Number(el.paceRange.value)),
+  )
   el.locate.addEventListener('click', () => {
     if (!navigator.geolocation) {
       setStatus('Géolocalisation indisponible sur ce navigateur.', true)
@@ -279,6 +360,7 @@ export function mountApp(root: HTMLElement): void {
   })
 
   setDistance(10)
+  setPace(DEFAULT_PACE_S_PER_KM)
 
   // Nice entrance: try a gentle locate without forcing permission spam —
   // only center Europe-ish default already set; hint invites click.
